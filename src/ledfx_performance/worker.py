@@ -14,9 +14,9 @@ import os
 import random
 import sys
 import time
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Iterable
 from pathlib import Path
-from typing import Protocol, cast
+from typing import Literal, Protocol, cast
 from unittest.mock import patch
 
 import numpy as np
@@ -43,12 +43,15 @@ from ledfx_performance.options import Options
 
 
 class Virtual(Protocol):
-    rows: int
+    id: str
+    is_device: str | Literal[False]
+    config: BaseModel
     refresh_rate: int
 
 
 class Virtuals(Protocol):
-    def get(self, identifier: str) -> Virtual: ...
+    def values(self) -> Iterable[Virtual]: ...
+    def set_config(self, identifier: str, config: BaseModel) -> Virtual: ...
     def set_effect(
         self,
         identifier: str,
@@ -63,8 +66,12 @@ class Effects(Protocol):
     def get_class(self, name: str) -> type[object]: ...
 
 
+class Device(Protocol):
+    id: str
+
+
 class Devices(Protocol):
-    async def add_new_device(self, name: str, config: Record) -> object: ...
+    async def add_new_device(self, name: str, config: Record) -> Device: ...
 
 
 class Listener(Protocol):
@@ -164,10 +171,11 @@ def worker(args: Options) -> None:
     }
     profiles = {name: cProfile.Profile() for name in ("main", "render", "effect")}
     profiling = False
+    target = ""  # the measured virtual's id, once it is there
 
     def timed(fn: Callable[..., object], key: str) -> Callable[..., object]:
         def call(*arguments: object, **keywords: object) -> object:
-            if key == "assemble" and getattr(arguments[0], "id") != "benchmark":
+            if key == "assemble" and getattr(arguments[0], "id") != target:
                 return fn(*arguments, **keywords)
             start = time.perf_counter()
             selected = "render" if key in ("assemble", "flush") else key
@@ -263,12 +271,27 @@ def worker(args: Options) -> None:
         )
         return decode_record(model.model_dump_json())
 
+    def set_rows(virtual: Virtual, rows: int) -> None:
+        core.virtuals.set_config(
+            virtual.id, virtual.config.model_copy(update={"rows": rows})
+        )
+
+    async def add_device(kind: str, config: Record) -> Virtual:
+        """The new device's own virtual. LedFx 3's ids say nothing about a name."""
+        device = await core.devices.add_new_device(kind, config)
+        return next(
+            virtual
+            for virtual in core.virtuals.values()
+            if virtual.is_device == device.id
+        )
+
     tasks: list[asyncio.Task[None]] = []
 
     def background(coroutine: Coroutine[object, object, None]) -> None:
         tasks.append(core.loop.create_task(coroutine))
 
     async def start() -> None:
+        nonlocal target
         try:
             await core.async_start()
             config: Record = {
@@ -278,7 +301,8 @@ def worker(args: Options) -> None:
             }
             if args.device == "ddp":
                 config.update(ip_address=args.bind, port=args.sink_port)
-            await core.devices.add_new_device(args.device, config)
+            virtual = await add_device(args.device, config)
+            target = virtual.id
             cls = core.effects.get_class(args.effect)
             temporal = is_kind(cls, "ledfx.effects.temporal", "TemporalEffect")
             reactive = is_kind(cls, "ledfx.effects.audio", "AudioReactiveEffect")
@@ -290,7 +314,7 @@ def worker(args: Options) -> None:
                 or class_name(cls, "CATEGORY") == "Matrix"
                 else 1
             )
-            core.virtuals.get("benchmark").rows = rows
+            set_rows(virtual, rows)
             instrument(cls, "effect_loop" if temporal else "_render", "effect")
             if reactive:
                 instrument(cls, "audio_data_updated", "audio_update")
@@ -298,22 +322,22 @@ def worker(args: Options) -> None:
                 local_config(args.effect, directory) if args.fixtures else {}
             )
             if args.fixtures and args.effect in {"blender", "radial"}:
-                await core.devices.add_new_device(
+                fixture = await add_device(
                     "dummy",
                     {"name": "Fixture", "pixel_count": 1024},
                 )
-                core.virtuals.get("fixture").rows = 32
-                set_effect("fixture", "rainbow", {"speed": 6})
+                set_rows(fixture, 32)
+                set_effect(fixture.id, "rainbow", {"speed": 6})
                 if args.effect == "blender":
                     effect_config.update(
-                        mask="fixture", foreground="fixture", background="fixture"
+                        mask=fixture.id, foreground=fixture.id, background=fixture.id
                     )
                 else:
-                    effect_config.update(source_virtual="fixture")
+                    effect_config.update(source_virtual=fixture.id)
             if args.effect == "rainbow":
                 effect_config.update(speed=args.effect_speed, blur=0)
             effect_config.update(decode_record(args.effect_config))
-            effect_config = set_effect("benchmark", args.effect, effect_config)
+            effect_config = set_effect(target, args.effect, effect_config)
             stream: object = getattr(audio, "_stream", None)
             if (
                 reactive
@@ -338,7 +362,8 @@ def worker(args: Options) -> None:
             ready: Record = {
                 "loop": str(type(core.loop)),
                 "pid": os.getpid(),
-                "refresh_rate": core.virtuals.get("benchmark").refresh_rate,
+                "virtual_id": target,
+                "refresh_rate": virtual.refresh_rate,
                 "rows": rows,
                 "effect_config": effect_config,
                 "preview_pixels": math.prod(
