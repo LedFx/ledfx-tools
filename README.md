@@ -1,7 +1,12 @@
 # ledfx-tools
 
-A collection of tools related to LedFx. Existing installers and the Discord GIF
-bot remain in `installers/` and `discord/`.
+A collection of tools related to LedFx.
+
+`installers/ledfx-pypi.sh` is the script behind <https://install.ledfx.app>, which
+installs LedFx on Raspberry Pi OS, Debian and Ubuntu. It is served from `main`: a
+merge here reaches everybody within minutes. It moves to `installer/install.sh` in
+[LedFx](https://github.com/LedFx/LedFx) (LedFx/LedFx#3324). Until
+install.ledfx.app leads there, this copy is the one that counts: change both.
 
 The `ledfx_performance` package measures a separately supplied LedFx application
 checkout. It owns reusable app benchmarks, effect fixtures, profile reports and
@@ -194,5 +199,5 @@ or hardware behavior. Historical Python byte-buffer/scheduler prototypes and
 recorded spike archives were intentionally not migrated.
 
 The performance package and its tests derive from LedFx tools and retain the
-GPL-3.0 license in `PERFORMANCE-LICENSE`. The existing tools retain their
-original MIT license in `LICENSE`.
+GPL-3.0 license in `PERFORMANCE-LICENSE`. The install script has the MIT license
+in `LICENSE`.
