@@ -218,7 +218,7 @@ async def run_one(args: Options, stream: str, repeat: int) -> Record:
                             "id": 1,
                             "type": "subscribe_event",
                             "event_type": "visualisation_update",
-                            "event_filter": {"vis_id": "benchmark"},
+                            "event_filter": {"vis_id": text(ready, "virtual_id")},
                         }
                     )
 
