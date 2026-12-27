@@ -16,15 +16,35 @@ belong in [ledfx-senders](https://github.com/LedFx/ledfx-senders).
 
 ## Setup
 
-Use Python 3.11 or newer and [uv](https://docs.astral.sh/uv/):
+With [uv](https://docs.astral.sh/uv/) alone (Python 3.11 or newer):
 
 ```sh
 uv sync --locked
-uv run ruff check src tests
-uv run ruff format --check src tests
-uv run pyrefly check
-uv run pytest -q
+uv run pytest -q          # the tests that CI runs
+uv run ruff check --fix   # lint
+uv run ruff format        # format
+uv run pyrefly check      # types
 ```
+
+CI runs the other checks (actionlint, zizmor, ...).
+
+To run all of them yourself, install [mise](https://mise.jdx.dev). It provides uv
+and the other tools, in the versions that CI uses:
+
+```sh
+mise install
+mise run setup                   # the same uv sync as above
+mise run check                   # ruff, Pyrefly, actionlint, zizmor, ...
+mise run fix                     # repairs what can be repaired
+mise run test                    # the same pytest as above
+mise exec -- hk install --mise   # optional: git checks each commit
+```
+
+The checks run in [hk](https://hk.jdx.dev), which has no build for Intel Macs.
+There, `check` and `fix` don't work: use the uv commands, and leave the other
+checks to CI. Most of the checks come from
+[LedFx/.github](https://github.com/LedFx/.github#checks); `hk.pkl` names its
+commit and adds what only this repository needs.
 
 Install each LedFx checkout's dependencies in its own environment before running
 it. The worker interpreter must also have NumPy, Pillow, aiohttp, pydantic and
