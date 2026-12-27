@@ -1,23 +1,32 @@
 name: Performance tools quality
+# Runs for every change: the checks read every file.
 on:
   workflow_dispatch:
   push:
-    paths: ["src/**", "tests/**", "pyproject.toml", "uv.lock", ".github/workflows/performance.yml"]
+    branches: [main]
   pull_request:
-    paths: ["src/**", "tests/**", "pyproject.toml", "uv.lock", ".github/workflows/performance.yml"]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.11"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
         with:
-          python-version: "3.11"
-          enable-cache: true
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.7
+          cache: false
+      # CI runs on Linux only, so nothing else reads the entries of the other
+      # platforms.
+      - run: mise lock --check --platform linux-x64,linux-arm64,macos-arm64,macos-x64,windows-x64
       - run: uv sync --locked
-      - run: uv run ruff check src tests
-      - run: uv run ruff format --check src tests
-      - run: uv run pyrefly check
+      - run: mise run check
       - run: uv run pytest -q

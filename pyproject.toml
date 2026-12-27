@@ -29,7 +29,10 @@ asyncio_mode = "auto"
 [tool.ruff]
 line-length = 88
 target-version = "py311"
-include = ["src/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.format]
+# ruff would also format Markdown; findings/ is a record, and hk formats only Python.
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "ANN"]
@@ -39,3 +42,6 @@ preset = "strict"
 project-includes = ["src/**/*.py", "tests/**/*.py"]
 search-path = ["src"]
 python-version = "3.11"
+# The folders are named above. Ignore files would also leave all of them out in
+# a git worktree below an ignored folder.
+use-ignore-files = false

@@ -1,0 +1,12 @@
+amends "hk:/git/github.com/LedFx/.github@40b4482e7427546a9646de5610f90c3120373cf9/hk/base.pkl"
+
+// Records of measurements: they stay byte for byte as they were written.
+exclude = List("findings/**")
+
+steps {
+  // Strict types. pyproject.toml says which files, so hk passes none.
+  ["pyrefly"] {
+    glob = List("**/*.py", "pyproject.toml", "uv.lock")
+    check = new Command { argv = List("uv", "run", "--frozen", "pyrefly", "check") }
+  }
+}

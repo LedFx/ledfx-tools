@@ -1,0 +1,30 @@
+min_version = "2026.10.25"
+
+[settings]
+lockfile = true
+minimum_release_age = "14d"
+
+[tools]
+actionlint = "1.7.12"
+hk = { version = "2.17.0", os = ["linux", "macos/arm64", "windows"] } # none for Intel Macs
+shellcheck = "0.12.0" # actionlint runs it
+taplo = "0.10.0"
+uv = "0.13.15"
+yq = "4.54.3"
+zizmor = "1.33.1"
+
+[tasks.setup]
+description = "Install the package and the Python tools"
+run = "uv sync --locked"
+
+[tasks.check]
+description = "Check every file"
+run = "hk check --all"
+
+[tasks.fix]
+description = "Repair what can be repaired"
+run = "hk fix --all"
+
+[tasks.test]
+description = "Run the tests that CI runs"
+run = "uv run pytest -q"

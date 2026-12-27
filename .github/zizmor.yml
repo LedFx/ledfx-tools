@@ -1,0 +1,3 @@
+# zizmor's configuration. The check (hk.pkl) runs it with --min-severity high:
+# findings below `high` don't fail it.
+rules: {}
