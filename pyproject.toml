@@ -31,7 +31,8 @@ line-length = 88
 target-version = "py311"
 
 [tool.ruff.format]
-exclude = ["*.md"] # findings/ is a record; the other steps format only Python too
+# ruff would also format Markdown; findings/ is a record, and hk formats only Python.
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "ANN"]
