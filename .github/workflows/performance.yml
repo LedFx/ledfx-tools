@@ -5,9 +5,10 @@ on:
   schedule:
     - cron: "27 5 * * 1"
   workflow_dispatch:
-  push:
-    branches: [main]
   pull_request:
+  # The merge queue's run. It tests the very commit that becomes main, so a push
+  # to main needs no run of its own.
+  merge_group:
 permissions:
   contents: read
 concurrency:

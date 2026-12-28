@@ -46,6 +46,9 @@ checks to CI. Most of the checks come from
 [LedFx/.github](https://github.com/LedFx/.github#checks); `hk.pkl` names its
 commit and adds what only this repository needs.
 
+Pull requests reach `main` through the
+[merge queue](https://github.com/LedFx/.github/blob/main/docs/merge-queue.md).
+
 Install each LedFx checkout's dependencies in its own environment before running
 it. The worker interpreter must also have NumPy, Pillow, aiohttp, pydantic and
 psutil (these are present in LedFx's development environment). The external
