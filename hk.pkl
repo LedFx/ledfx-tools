@@ -1,4 +1,4 @@
-amends "hk:/git/github.com/LedFx/.github@40b4482e7427546a9646de5610f90c3120373cf9/hk/base.pkl"
+amends "hk:/git/github.com/LedFx/.github@837e0ca47825300cbad8c1bf6a15e634fa450e33/hk/base.pkl"
 
 // Records of measurements: they stay byte for byte as they were written.
 exclude = List("findings/**")
