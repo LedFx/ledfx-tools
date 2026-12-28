@@ -1,6 +1,9 @@
 name: Performance tools quality
 # Runs for every change: the checks read every file.
 on:
+  # A fault in an action can become known without a commit here.
+  schedule:
+    - cron: "27 5 * * 1"
   workflow_dispatch:
   push:
     branches: [main]
@@ -17,7 +20,7 @@ jobs:
     env:
       UV_PYTHON: "3.11"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
@@ -29,4 +32,6 @@ jobs:
       - run: mise lock --check --platform linux-x64,linux-arm64,macos-arm64,macos-x64,windows-x64
       - run: uv sync --locked
       - run: mise run check
+        env:
+          ZIZMOR_GITHUB_TOKEN: ${{ github.token }} # it may only read
       - run: uv run pytest -q
