@@ -100,17 +100,25 @@ def working_tree(repo: Path) -> str:
 
 
 def sender_manifest() -> Record:
-    """Identify installed implementation bytes, including same-version local wheels."""
-    try:
-        distribution = importlib.metadata.distribution("ledfx-senders")
-    except importlib.metadata.PackageNotFoundError:
+    """Identify installed implementation bytes, including same-version local wheels.
+
+    An older LedFx has the library under its former name, ledfx-senders.
+    """
+    for name in ("led-protocols", "ledfx-senders"):
+        try:
+            distribution = importlib.metadata.distribution(name)
+            break
+        except importlib.metadata.PackageNotFoundError:
+            continue
+    else:
         return {}
+    package = name.replace("-", "_") + "/"
     return {
         str(file): hashlib.sha256(
             Path(str(distribution.locate_file(file))).read_bytes()
         ).hexdigest()
         for file in distribution.files or []
-        if str(file).startswith("ledfx_senders/")
+        if str(file).startswith(package)
         and "__pycache__/" not in str(file)
         and file.suffix != ".pyc"
     }

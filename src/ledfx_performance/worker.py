@@ -386,7 +386,8 @@ def worker(args: Options) -> None:
                 "pillow",
                 "pydantic",
                 "psutil",
-                "ledfx-senders",
+                "led-protocols",
+                "ledfx-senders",  # its name in an older LedFx
                 "aubio-ledfx",
                 "pyfastnoiselite-ledfx",
                 "samplerate-ledfx",
