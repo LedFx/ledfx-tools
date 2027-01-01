@@ -12,7 +12,7 @@ The `ledfx_performance` package measures a separately supplied LedFx application
 checkout. It owns reusable app benchmarks, effect fixtures, profile reports and
 paired before/after comparisons. It never writes to that checkout. Protocol
 encoder benchmarks, native build/release tooling and packet microbenchmarks
-belong in [ledfx-senders](https://github.com/LedFx/ledfx-senders).
+belong in [led-protocols](https://github.com/LedFx/led-protocols).
 
 ## Setup
 
@@ -144,7 +144,7 @@ matches fail instead of silently comparing unlike workloads. This gate does not
 equate repeated static image delivery with animation speed.
 
 The optional `--receiver /absolute/path/to/ddp-receiver` uses an externally
-built native collector from `ledfx-senders`. It must implement the existing
+built native collector from `led-protocols`. It must implement the existing
 `ddp-structural PIXELS batched BIND` JSON-lines snapshot/stop interface and
 disclose `unique_identity: false`. The default Python receiver needs no native
 build; use the same receiver choice for both treatments. Receiver
